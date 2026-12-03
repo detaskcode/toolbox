@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppPortal — Application Catalog</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Prevent theme flash on initial load -->
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('app_portal_theme') || 'system';
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (savedTheme === 'system' && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <style>
+    /* Subtle scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/25 shrink-0">
+          <i data-lucide="layout-grid" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+            AppPortal
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+            Centralized Application Catalog
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Theme Switcher + Admin Trigger -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- 3-Way Segmented Theme Switcher -->
+        <div
+          class="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70"
+          role="group"
+          aria-label="Theme switcher"
+        >
+          <button
+            type="button"
+            data-theme-btn="light"
+            onclick="setTheme('light')"
+            title="Light theme"
+            class="theme-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all"
+          >
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Light</span>
+          </button>
+          <button
+            type="button"
+            data-theme-btn="dark"
+            onclick="setTheme('dark')"
+            title="Dark theme"
+            class="theme-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all"
+          >
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Dark</span>
+          </button>
+          <button
+            type="button"
+            data-theme-btn="system"
+            onclick="setTheme('system')"
+            title="System theme"
+            class="theme-btn p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all"
+          >
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">System</span>
+          </button>
+        </div>
+
+        <!-- Admin Login Button (Shown when logged out) -->
+        <button
+          id="adminLoginBtn"
+          type="button"
+          onclick="openLoginModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
+        >
+          <i data-lucide="shield" class="w-4 h-4 text-slate-400 dark:text-slate-500"></i>
+          <span>Admin</span>
+        </button>
+
+        <!-- Admin Active Indicator (Shown when logged in) -->
+        <div id="adminBadge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+          <span>Admin</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ADMIN TOOLBAR (Shown when logged in) ==================== -->
+    <div id="adminToolbar" class="hidden border-t border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/70 dark:bg-indigo-950/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200">
+          <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+          <span class="font-medium">Administrator Mode</span>
+          <span class="hidden sm:inline text-indigo-700/70 dark:text-indigo-300/70">— Add, edit, or publish applications to GitHub Pages.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="openAppModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-500/20 transition-all"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Application</span>
+          </button>
+          <button
+            type="button"
+            onclick="openSyncModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all"
+          >
+            <i data-lucide="github" class="w-4 h-4"></i>
+            <span>GitHub Sync / Export</span>
+          </button>
+          <button
+            type="button"
+            onclick="logoutAdmin()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-all"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- Top Intro & Search -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium mb-3">
+          <span id="appCountBadge">0 Applications</span>
+          <span class="text-slate-400">•</span>
+          <span id="dataSourceBadge">Ready</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Explore Applications
+        </h2>
+        <p class="mt-1.5 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+          Launch tools, dashboards, and documentation directly inside the portal or in a new tab.
+        </p>
+      </div>
+
+      <!-- Search Input -->
+      <div class="w-full md:w-80 lg:w-96 relative">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </div>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search applications, categories..."
+          oninput="handleSearch(this.value)"
+          class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 shadow-sm transition-all"
+        />
+        <button
+          id="clearSearchBtn"
+          type="button"
+          onclick="clearSearch()"
+          class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+          aria-label="Clear search"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div id="categoryFilters" class="flex flex-wrap items-center gap-2 mb-8">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- 3-Column Responsive App Card Grid -->
+    <div
+      id="appGrid"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+    >
+      <!-- Cards rendered dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div
+      id="emptyState"
+      class="hidden py-16 px-4 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/30"
+    >
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="search-x" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-semibold text-slate-900 dark:text-white">No applications found</h3>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+        We couldn't find any applications matching your current search or category filter.
+      </p>
+      <button
+        type="button"
+        onclick="resetFilters()"
+        class="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 transition-colors"
+      >
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        <span>Reset Filters</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-900/30 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <p>AppPortal — Static Application Catalog ready for GitHub Pages.</p>
+      <p id="footerStatus">Public Read-Only View</p>
+    </div>
+  </footer>
+
+  <!-- ==================== PORTAL APP VIEWER MODAL (IFRAME) ==================== -->
+  <div
+    id="portalViewerModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 lg:p-6"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white dark:bg-slate-900 w-full h-full max-w-7xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
+      <!-- Viewer Top Bar -->
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900/90 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="viewerIcon" class="w-8 h-8 rounded-lg flex items-center justify-center text-base shrink-0"></div>
+          <div class="min-w-0">
+            <h3 id="viewerTitle" class="text-sm font-semibold text-slate-900 dark:text-white truncate">App Name</h3>
+            <p id="viewerUrl" class="text-xs text-slate-500 dark:text-slate-400 truncate">https://example.com</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="reloadViewerIframe()"
+            title="Reload application"
+            class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+          >
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <a
+            id="viewerExternalLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
+          >
+            <span class="hidden sm:inline">Open in New Tab</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
+          <button
+            type="button"
+            onclick="closePortalViewer()"
+            title="Close viewer"
+            class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe Container -->
+      <div class="relative flex-1 bg-slate-100 dark:bg-slate-950">
+        <!-- Loading Overlay -->
+        <div id="viewerLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-50/90 dark:bg-slate-950/90 p-6 text-center">
+          <div class="w-9 h-9 border-3 border-indigo-600/30 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
+          <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Loading application...</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md">
+            If the app stays blank, the destination site may block embedded frames. Use <strong>Open in New Tab</strong> above.
+          </p>
+        </div>
+
+        <iframe
+          id="viewerIframe"
+          src="about:blank"
+          class="w-full h-full border-0 bg-white"
+          sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+  <div
+    id="loginModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-semibold text-slate-900 dark:text-white">Administrator Access</h3>
+        </div>
+        <button type="button" onclick="closeLoginModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          Sign in to add, edit, or publish applications. Changes can be previewed locally or pushed directly to your GitHub repository.
+        </p>
+
+        <div>
+          <label for="adminPasscode" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Admin Passcode
+          </label>
+          <input
+            id="adminPasscode"
+            type="password"
+            required
+            placeholder="Enter passcode"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+          />
+          <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>
+            <span>Demo / Local passcode: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-indigo-600 dark:text-indigo-400">admin123</code></span>
+          </p>
+        </div>
+
+        <div id="loginError" class="hidden text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 rounded-xl px-3 py-2">
+          Incorrect passcode. Please try again.
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeLoginModal()"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-500/20 transition-colors"
+          >
+            Sign In
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT APPLICATION MODAL ==================== -->
+  <div
+    id="appFormModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 my-8 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="appFormTitle" class="text-base font-semibold text-slate-900 dark:text-white">Add Application</h3>
+        <button type="button" onclick="closeAppModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="appForm" onsubmit="handleSaveApp(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="editAppId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="appName" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">App Name *</label>
+            <input
+              id="appName"
+              type="text"
+              required
+              placeholder="e.g., Internal Wiki"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+            />
+          </div>
+          <div>
+            <label for="appCategory" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Category *</label>
+            <input
+              id="appCategory"
+              type="text"
+              required
+              list="categorySuggestions"
+              placeholder="e.g., Documentation"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+            />
+            <datalist id="categorySuggestions">
+              <option value="Documentation"></option>
+              <option value="Productivity"></option>
+              <option value="Developer Tools"></option>
+              <option value="Analytics"></option>
+              <option value="Design"></option>
+              <option value="Operations"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div>
+          <label for="appUrl" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Application URL *</label>
+          <input
+            id="appUrl"
+            type="url"
+            required
+            placeholder="https://example.com"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label for="appDescription" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Short Description *</label>
+          <textarea
+            id="appDescription"
+            rows="2"
+            required
+            placeholder="Briefly describe what this application does..."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 resize-none"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="appStatus" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Status / Tag</label>
+            <select
+              id="appStatus"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+            >
+              <option value="Active">Active</option>
+              <option value="New">New</option>
+              <option value="Beta">Beta</option>
+              <option value="Internal">Internal</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="appLaunchMode" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Launch Mode</label>
+            <select
+              id="appLaunchMode"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+            >
+              <option value="portal">Open inside Portal (Embedded)</option>
+              <option value="newtab">Open in New Tab</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Icon Configuration -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">App Icon (Emoji or Image URL)</label>
+            <div class="flex items-center gap-1 text-xs">
+              <button type="button" onclick="setIconMode('emoji')" id="iconModeEmojiBtn" class="px-2 py-1 rounded-lg font-medium bg-indigo-600 text-white">Emoji</button>
+              <button type="button" onclick="setIconMode('url')" id="iconModeUrlBtn" class="px-2 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800">Image URL</button>
+            </div>
+          </div>
+
+          <div id="emojiInputGroup" class="space-y-2">
+            <input
+              id="appEmoji"
+              type="text"
+              value="🚀"
+              maxlength="4"
+              class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm"
+            />
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="pickEmoji('📚')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">📚</button>
+              <button type="button" onclick="pickEmoji('📋')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">📋</button>
+              <button type="button" onclick="pickEmoji('⚡')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">⚡</button>
+              <button type="button" onclick="pickEmoji('📊')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">📊</button>
+              <button type="button" onclick="pickEmoji('🎨')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">🎨</button>
+              <button type="button" onclick="pickEmoji('🟢')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">🟢</button>
+              <button type="button" onclick="pickEmoji('🛠️')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">🛠️</button>
+              <button type="button" onclick="pickEmoji('🚀')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">🚀</button>
+              <button type="button" onclick="pickEmoji('🔐')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">🔐</button>
+              <button type="button" onclick="pickEmoji('💬')" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-base">💬</button>
+            </div>
+          </div>
+
+          <div id="urlInputGroup" class="hidden">
+            <input
+              id="appIconUrl"
+              type="url"
+              placeholder="https://example.com/icon.png"
+              class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- Accent Color Picker -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Accent Color</label>
+          <input type="hidden" id="appAccent" value="indigo" />
+          <div id="accentPicker" class="flex flex-wrap items-center gap-2.5">
+            <!-- Color dots rendered by JS -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button
+            type="button"
+            onclick="closeAppModal()"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-500/20 transition-colors"
+          >
+            Save Application
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRMATION MODAL ==================== -->
+  <div
+    id="deleteModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6">
+      <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-semibold text-slate-900 dark:text-white">Delete Application?</h3>
+      <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+        Are you sure you want to remove <strong id="deleteAppName" class="text-slate-900 dark:text-white"></strong> from the catalog?
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onclick="closeDeleteModal()"
+          class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="confirmDeleteApp()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GITHUB SYNC & EXPORT/IMPORT MODAL ==================== -->
+  <div
+    id="syncModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 my-8 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="github" class="w-5 h-5 text-slate-700 dark:text-slate-200"></i>
+          <h3 class="text-base font-semibold text-slate-900 dark:text-white">GitHub Pages Sync & Data</h3>
+        </div>
+        <button type="button" onclick="closeSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-6 pt-4 flex gap-2 border-b border-slate-100 dark:border-slate-800">
+        <button
+          type="button"
+          id="tabGithubBtn"
+          onclick="switchSyncTab('github')"
+          class="pb-2.5 px-1 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400"
+        >
+          GitHub API Sync
+        </button>
+        <button
+          type="button"
+          id="tabManualBtn"
+          onclick="switchSyncTab('manual')"
+          class="pb-2.5 px-1 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+        >
+          Export / Import JSON
+        </button>
+      </div>
+
+      <!-- Tab 1: GitHub API Sync -->
+      <form id="githubSyncTab" onsubmit="publishToGitHub(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Commit your updated <code class="font-mono text-indigo-600 dark:text-indigo-400">apps.json</code> directly to your GitHub repository. Your Personal Access Token (PAT) is stored only in your browser and never committed to the repo.
+        </p>
+
+        <div>
+          <label for="ghRepo" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Repository (owner/repo) *</label>
+          <input
+            id="ghRepo"
+            type="text"
+            required
+            placeholder="username/my-app-portal"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ghBranch" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Branch</label>
+            <input
+              id="ghBranch"
+              type="text"
+              value="main"
+              required
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            />
+          </div>
+          <div>
+            <label for="ghPath" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">File Path</label>
+            <input
+              id="ghPath"
+              type="text"
+              value="apps.json"
+              required
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="ghToken" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">GitHub Personal Access Token (PAT) *</label>
+          <input
+            id="ghToken"
+            type="password"
+            required
+            placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          />
+          <label class="mt-2 inline-flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 cursor-pointer">
+            <input id="ghRememberToken" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>Remember token in localStorage (unchecked = sessionStorage only)</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeSyncModal()"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            Close
+          </button>
+          <button
+            id="publishGhBtn"
+            type="submit"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-colors"
+          >
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>Publish to GitHub</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Tab 2: Manual Export / Import -->
+      <div id="manualSyncTab" class="hidden p-6 space-y-5">
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Prefer manual Git commits? Export your catalog as <code class="font-mono text-indigo-600 dark:text-indigo-400">apps.json</code> and place it alongside <code class="font-mono">index.html</code> in your GitHub Pages repo.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            onclick="exportAppsJson()"
+            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export apps.json</span>
+          </button>
+          <button
+            type="button"
+            onclick="copyAppsJson()"
+            class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy JSON</span>
+          </button>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Import existing apps.json</label>
+          <label class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 text-sm text-slate-600 dark:text-slate-300 cursor-pointer transition-colors">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Choose apps.json file...</span>
+            <input type="file" accept=".json,application/json" onchange="importAppsJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // ==================== CONSTANTS & DEFAULT DATA ====================
+    const STORAGE_KEYS = {
+      THEME: 'app_portal_theme',
+      APPS: 'app_portal_apps_v1',
+      ADMIN_AUTH: 'app_portal_admin_session',
+      GH_CONFIG: 'app_portal_gh_config',
+      GH_TOKEN_LOCAL: 'app_portal_gh_token',
+      GH_TOKEN_SESSION: 'app_portal_gh_token_session',
+    };
+
+    const DEMO_ADMIN_PASSCODE = 'admin123';
+
+    const ACCENT_PALETTE = {
+      indigo: { bg: 'bg-indigo-50 dark:bg-indigo-500/15', text: 'text-indigo-600 dark:text-indigo-400', dot: 'bg-indigo-500' },
+      emerald: { bg: 'bg-emerald-50 dark:bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500' },
+      amber: { bg: 'bg-amber-50 dark:bg-amber-500/15', text: 'text-amber-600 dark:text-amber-400', dot: 'bg-amber-500' },
+      rose: { bg: 'bg-rose-50 dark:bg-rose-500/15', text: 'text-rose-600 dark:text-rose-400', dot: 'bg-rose-500' },
+      sky: { bg: 'bg-sky-50 dark:bg-sky-500/15', text: 'text-sky-600 dark:text-sky-400', dot: 'bg-sky-500' },
+      violet: { bg: 'bg-violet-50 dark:bg-violet-500/15', text: 'text-violet-600 dark:text-violet-400', dot: 'bg-violet-500' },
+    };
+
+    const STATUS_STYLES = {
+      Active: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20',
+      New: 'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/10 dark:text-indigo-400 dark:border-indigo-500/20',
+      Beta: 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20',
+      Internal: 'bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    };
+
+    const SAMPLE_APPS = [
+      {
+        id: 'app-wiki',
+        name: 'Internal Wiki',
+        url: 'https://en.wikipedia.org/wiki/Software_documentation',
+        description: 'Central knowledge base for engineering runbooks, onboarding guides, and company policies.',
+        category: 'Documentation',
+        status: 'Active',
+        iconType: 'emoji',
+        iconValue: '📚',
+        accent: 'indigo',
+        launchMode: 'portal',
+      },
+      {
+        id: 'app-tasks',
+        name: 'Task Board',
+        url: 'https://trello.com',
+        description: 'Track sprint backlogs, assign issues, and monitor release milestones across product teams.',
+        category: 'Productivity',
+        status: 'Active',
+        iconType: 'emoji',
+        iconValue: '📋',
+        accent: 'sky',
+        launchMode: 'newtab',
+      },
+      {
+        id: 'app-api-docs',
+        name: 'API Documentation',
+        url: 'https://petstore.swagger.io/',
+        description: 'Interactive OpenAPI / Swagger reference for testing REST endpoints and authentication flows.',
+        category: 'Developer Tools',
+        status: 'New',
+        iconType: 'emoji',
+        iconValue: '⚡',
+        accent: 'violet',
+        launchMode: 'portal',
+      },
+      {
+        id: 'app-analytics',
+        name: 'Analytics Dashboard',
+        url: 'https://plausible.io/plausible.io',
+        description: 'Real-time product telemetry, traffic trends, and conversion metrics for stakeholders.',
+        category: 'Analytics',
+        status: 'Beta',
+        iconType: 'emoji',
+        iconValue: '📊',
+        accent: 'amber',
+        launchMode: 'portal',
+      },
+      {
+        id: 'app-design',
+        name: 'Design System',
+        url: 'https://tailwindcss.com/docs',
+        description: 'Shared UI component library, typography tokens, accessibility guidelines, and brand assets.',
+        category: 'Design',
+        status: 'Active',
+        iconType: 'emoji',
+        iconValue: '🎨',
+        accent: 'rose',
+        launchMode: 'newtab',
+      },
+      {
+        id: 'app-status',
+        name: 'System Status Page',
+        url: 'https://www.githubstatus.com/',
+        description: 'Live uptime monitoring, incident history, and scheduled maintenance announcements.',
+        category: 'Operations',
+        status: 'Internal',
+        iconType: 'emoji',
+        iconValue: '🟢',
+        accent: 'emerald',
+        launchMode: 'newtab',
+      },
+    ];
+
+    // ==================== STATE ====================
+    let apps = [];
+    let isAdmin = false;
+    let searchQuery = '';
+    let activeCategory = 'All';
+    let currentIconMode = 'emoji';
+    let pendingDeleteId = null;
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      initAdminState();
+      renderAccentPicker();
+      await loadAppsData();
+      renderAll();
+      lucide.createIcons();
+
+      // Attach iframe load listener safely after script initialization
+      const viewerIframe = document.getElementById('viewerIframe');
+      if (viewerIframe) {
+        viewerIframe.addEventListener('load', handleIframeLoad);
+      }
+
+      // Close modals on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closePortalViewer();
+          closeLoginModal();
+          closeAppModal();
+          closeDeleteModal();
+          closeSyncModal();
+        }
+      });
+    });
+
+    // ==================== DATA LOADING (GitHub Pages -> LocalStorage -> Defaults) ====================
+    async function loadAppsData() {
+      const sourceBadge = document.getElementById('dataSourceBadge');
+
+      // 1. Check if admin has local edits saved in localStorage
+      const localData = localStorage.getItem(STORAGE_KEYS.APPS);
+      if (localData) {
+        try {
+          const parsed = JSON.parse(localData);
+          if (Array.isArray(parsed)) {
+            apps = parsed;
+            sourceBadge.textContent = 'Local Preview';
+            return;
+          }
+        } catch (err) {
+          console.warn('Invalid localStorage apps data, falling back.', err);
+        }
+      }
+
+      // 2. Attempt to fetch ./apps.json for live GitHub Pages deployments
+      try {
+        const response = await fetch('./apps.json', { cache: 'no-store' });
+        if (response.ok) {
+          const remoteApps = await response.json();
+          if (Array.isArray(remoteApps)) {
+            apps = remoteApps;
+            sourceBadge.textContent = 'Live Catalog';
+            return;
+          }
+        }
+      } catch (err) {
+        // Expected when running locally without apps.json
+      }
+
+      // 3. Fallback to built-in sample apps
+      apps = [...SAMPLE_APPS];
+      sourceBadge.textContent = 'Sample Catalog';
+    }
+
+    function persistLocalApps() {
+      localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(apps));
+      document.getElementById('dataSourceBadge').textContent = 'Local Preview';
+    }
+
+    // ==================== THEME MANAGEMENT (Light / Dark / System) ====================
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME) || 'system';
+      applyTheme(saved);
+
+      // Listen for OS theme changes when in System mode
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if ((localStorage.getItem(STORAGE_KEYS.THEME) || 'system') === 'system') {
+          applyTheme('system');
+        }
+      });
+    }
+
+    function setTheme(mode) {
+      localStorage.setItem(STORAGE_KEYS.THEME, mode);
+      applyTheme(mode);
+    }
+
+    function applyTheme(mode) {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const shouldBeDark = mode === 'dark' || (mode === 'system' && prefersDark);
+
+      document.documentElement.classList.toggle('dark', shouldBeDark);
+
+      // Update segmented button styles
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-theme-btn') === mode;
+        if (isActive) {
+          btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400', 'hover:text-slate-900', 'dark:hover:text-white');
+        }
+      });
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      renderCategories();
+      renderAppGrid();
+      updateCounters();
+      lucide.createIcons();
+    }
+
+    function updateCounters() {
+      const count = apps.length;
+      document.getElementById('appCountBadge').textContent = `${count} Application${count === 1 ? '' : 's'}`;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryFilters');
+      const categories = ['All', ...new Set(apps.map((a) => a.category).filter(Boolean))];
+
+      if (!categories.includes(activeCategory)) {
+        activeCategory = 'All';
+      }
+
+      container.innerHTML = categories
+        .map((cat) => {
+          const isActive = cat === activeCategory;
+          const classes = isActive
+            ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm'
+            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
+          return `
+            <button
+              type="button"
+              onclick="selectCategory('${escapeHtml(cat)}')"
+              class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${classes}"
+            >
+              ${escapeHtml(cat)}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAppGrid() {
+      const grid = document.getElementById('appGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      const filtered = apps.filter((app) => {
+        const matchesCat = activeCategory === 'All' || app.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesQuery =
+          !q ||
+          app.name.toLowerCase().includes(q) ||
+          app.description.toLowerCase().includes(q) ||
+          app.category.toLowerCase().includes(q) ||
+          (app.status && app.status.toLowerCase().includes(q));
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map((app) => createAppCardHtml(app)).join('');
+    }
+
+    function createAppCardHtml(app) {
+      const accent = ACCENT_PALETTE[app.accent] || ACCENT_PALETTE.indigo;
+      const statusClass = STATUS_STYLES[app.status] || STATUS_STYLES.Active;
+      const isPortal = app.launchMode === 'portal';
+
+      const iconHtml =
+        app.iconType === 'url' && app.iconValue
+          ? `<img src="${escapeHtml(app.iconValue)}" alt="${escapeHtml(app.name)}" class="w-7 h-7 object-contain rounded-md" onerror="this.onerror=null;this.parentElement.innerHTML='🚀';" />`
+          : `<span class="text-2xl leading-none">${escapeHtml(app.iconValue || '🚀')}</span>`;
+
+      const adminControls = isAdmin
+        ? `
+          <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+            <button
+              type="button"
+              onclick="openAppModal('${escapeHtml(app.id)}')"
+              title="Edit application"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
+            >
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button
+              type="button"
+              onclick="openDeleteModal('${escapeHtml(app.id)}')"
+              title="Delete application"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+            >
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `
+        : '';
+
+      return `
+        <article
+          onclick="launchApp('${escapeHtml(app.id)}')"
+          class="group relative flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm hover:shadow-lg hover:shadow-slate-200/60 dark:hover:shadow-black/30 hover:-translate-y-0.5 hover:border-indigo-300/80 dark:hover:border-indigo-500/40 transition-all duration-200 cursor-pointer"
+        >
+          <!-- Card Header -->
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="w-12 h-12 rounded-2xl ${accent.bg} ${accent.text} flex items-center justify-center shrink-0 ring-1 ring-inset ring-black/5 dark:ring-white/5">
+              ${iconHtml}
+            </div>
+            <div class="flex items-center gap-2">
+              ${app.status ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusClass}">${escapeHtml(app.status)}</span>` : ''}
+              ${adminControls}
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <h3 class="text-base font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
+                ${escapeHtml(app.name)}
+              </h3>
+            </div>
+            <p class="text-xs font-medium text-slate-400 dark:text-slate-500 mb-2.5">
+              ${escapeHtml(app.category)}
+            </p>
+            <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+              ${escapeHtml(app.description)}
+            </p>
+          </div>
+
+          <!-- Card Footer -->
+          <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <i data-lucide="${isPortal ? 'app-window' : 'external-link'}" class="w-3.5 h-3.5"></i>
+              <span>${isPortal ? 'Opens in Portal' : 'Opens in New Tab'}</span>
+            </span>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+              <span>Launch</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </article>
+      `;
+    }
+
+    // ==================== SEARCH & FILTERING ====================
+    function handleSearch(val) {
+      searchQuery = val;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      renderAppGrid();
+      lucide.createIcons();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      handleSearch('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderAll();
+    }
+
+    function resetFilters() {
+      searchQuery = '';
+      activeCategory = 'All';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderAll();
+    }
+
+    // ==================== LAUNCHING APPLICATIONS ====================
+    function launchApp(id) {
+      const app = apps.find((a) => a.id === id);
+      if (!app) return;
+
+      if (app.launchMode === 'portal') {
+        openPortalViewer(app);
+      } else {
+        window.open(app.url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function openPortalViewer(app) {
+      const modal = document.getElementById('portalViewerModal');
+      const iframe = document.getElementById('viewerIframe');
+      const loader = document.getElementById('viewerLoader');
+      const iconBox = document.getElementById('viewerIcon');
+      const accent = ACCENT_PALETTE[app.accent] || ACCENT_PALETTE.indigo;
+
+      iconBox.className = `w-8 h-8 rounded-lg flex items-center justify-center text-base shrink-0 ${accent.bg} ${accent.text}`;
+      iconBox.innerHTML =
+        app.iconType === 'url' && app.iconValue
+          ? `<img src="${escapeHtml(app.iconValue)}" alt="" class="w-5 h-5 object-contain" onerror="this.parentElement.innerHTML='🚀';" />`
+          : escapeHtml(app.iconValue || '🚀');
+
+      document.getElementById('viewerTitle').textContent = app.name;
+      document.getElementById('viewerUrl').textContent = app.url;
+      document.getElementById('viewerExternalLink').href = app.url;
+
+      loader.classList.remove('hidden');
+      iframe.src = app.url;
+
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      lucide.createIcons();
+    }
+
+    function handleIframeLoad() {
+      const iframe = document.getElementById('viewerIframe');
+      if (iframe.src && iframe.src !== 'about:blank') {
+        document.getElementById('viewerLoader').classList.add('hidden');
+      }
+    }
+
+    function reloadViewerIframe() {
+      const iframe = document.getElementById('viewerIframe');
+      if (iframe.src && iframe.src !== 'about:blank') {
+        document.getElementById('viewerLoader').classList.remove('hidden');
+        iframe.src = iframe.src;
+      }
+    }
+
+    function closePortalViewer() {
+      const modal = document.getElementById('portalViewerModal');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      document.getElementById('viewerIframe').src = 'about:blank';
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    // ==================== ADMIN AUTHENTICATION ====================
+    function initAdminState() {
+      isAdmin = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === 'true';
+      updateAdminUI();
+    }
+
+    function updateAdminUI() {
+      document.getElementById('adminLoginBtn').classList.toggle('hidden', isAdmin);
+      document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminBadge').classList.toggle('inline-flex', isAdmin);
+      document.getElementById('adminToolbar').classList.toggle('hidden', !isAdmin);
+      document.getElementById('footerStatus').textContent = isAdmin
+        ? 'Administrator Mode Active'
+        : 'Public Read-Only View';
+    }
+
+    function openLoginModal() {
+      document.getElementById('adminPasscode').value = '';
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminPasscode').focus(), 50);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPasscode').value.trim();
+      if (input === DEMO_ADMIN_PASSCODE) {
+        isAdmin = true;
+        sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, 'true');
+        updateAdminUI();
+        renderAll();
+        closeLoginModal();
+        showToast('Signed in as Administrator', 'success');
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
+      updateAdminUI();
+      renderAll();
+      showToast('Logged out of Administrator mode', 'info');
+    }
+
+    // ==================== ADD / EDIT / DELETE APPLICATIONS ====================
+    function renderAccentPicker() {
+      const container = document.getElementById('accentPicker');
+      container.innerHTML = Object.entries(ACCENT_PALETTE)
+        .map(
+          ([key, val]) => `
+          <button
+            type="button"
+            data-accent="${key}"
+            onclick="selectAccent('${key}')"
+            class="accent-btn w-7 h-7 rounded-full ${val.dot} ring-offset-2 dark:ring-offset-slate-900 transition-transform hover:scale-110"
+            title="${key}"
+          ></button>
+        `
+        )
+        .join('');
+    }
+
+    function selectAccent(colorKey) {
+      document.getElementById('appAccent').value = colorKey;
+      document.querySelectorAll('.accent-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-accent') === colorKey;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-slate-900', active);
+        btn.classList.toggle('dark:ring-white', active);
+      });
+    }
+
+    function setIconMode(mode) {
+      currentIconMode = mode;
+      const emojiGroup = document.getElementById('emojiInputGroup');
+      const urlGroup = document.getElementById('urlInputGroup');
+      const emojiBtn = document.getElementById('iconModeEmojiBtn');
+      const urlBtn = document.getElementById('iconModeUrlBtn');
+
+      if (mode === 'emoji') {
+        emojiGroup.classList.remove('hidden');
+        urlGroup.classList.add('hidden');
+        emojiBtn.className = 'px-2 py-1 rounded-lg font-medium bg-indigo-600 text-white';
+        urlBtn.className = 'px-2 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800';
+      } else {
+        emojiGroup.classList.add('hidden');
+        urlGroup.classList.remove('hidden');
+        urlBtn.className = 'px-2 py-1 rounded-lg font-medium bg-indigo-600 text-white';
+        emojiBtn.className = 'px-2 py-1 rounded-lg font-medium text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800';
+      }
+    }
+
+    function pickEmoji(emoji) {
+      document.getElementById('appEmoji').value = emoji;
+    }
+
+    function openAppModal(editId = null) {
+      const form = document.getElementById('appForm');
+      form.reset();
+      document.getElementById('editAppId').value = editId || '';
+      document.getElementById('appFormTitle').textContent = editId ? 'Edit Application' : 'Add Application';
+
+      if (editId) {
+        const app = apps.find((a) => a.id === editId);
+        if (app) {
+          document.getElementById('appName').value = app.name;
+          document.getElementById('appCategory').value = app.category;
+          document.getElementById('appUrl').value = app.url;
+          document.getElementById('appDescription').value = app.description;
+          document.getElementById('appStatus').value = app.status || 'Active';
+          document.getElementById('appLaunchMode').value = app.launchMode || 'portal';
+          setIconMode(app.iconType || 'emoji');
+          if (app.iconType === 'url') {
+            document.getElementById('appIconUrl').value = app.iconValue || '';
+          } else {
+            document.getElementById('appEmoji').value = app.iconValue || '🚀';
+          }
+          selectAccent(app.accent || 'indigo');
+        }
+      } else {
+        setIconMode('emoji');
+        document.getElementById('appEmoji').value = '🚀';
+        selectAccent('indigo');
+      }
+
+      document.getElementById('appFormModal').classList.remove('hidden');
+    }
+
+    function closeAppModal() {
+      document.getElementById('appFormModal').classList.add('hidden');
+    }
+
+    function handleSaveApp(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editAppId').value;
+      const iconValue =
+        currentIconMode === 'url'
+          ? document.getElementById('appIconUrl').value.trim()
+          : document.getElementById('appEmoji').value.trim() || '🚀';
+
+      const appData = {
+        id: editId || 'app-' + Date.now(),
+        name: document.getElementById('appName').value.trim(),
+        category: document.getElementById('appCategory').value.trim(),
+        url: document.getElementById('appUrl').value.trim(),
+        description: document.getElementById('appDescription').value.trim(),
+        status: document.getElementById('appStatus').value,
+        launchMode: document.getElementById('appLaunchMode').value,
+        iconType: currentIconMode,
+        iconValue,
+        accent: document.getElementById('appAccent').value || 'indigo',
+      };
+
+      if (editId) {
+        const idx = apps.findIndex((a) => a.id === editId);
+        if (idx !== -1) apps[idx] = appData;
+        showToast(`Updated "${appData.name}"`, 'success');
+      } else {
+        apps.unshift(appData);
+        showToast(`Added "${appData.name}" to catalog`, 'success');
+      }
+
+      persistLocalApps();
+      renderAll();
+      closeAppModal();
+    }
+
+    function openDeleteModal(id) {
+      const app = apps.find((a) => a.id === id);
+      if (!app) return;
+      pendingDeleteId = id;
+      document.getElementById('deleteAppName').textContent = app.name;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    function confirmDeleteApp() {
+      if (!pendingDeleteId) return;
+      const app = apps.find((a) => a.id === pendingDeleteId);
+      apps = apps.filter((a) => a.id !== pendingDeleteId);
+      persistLocalApps();
+      renderAll();
+      closeDeleteModal();
+      showToast(`Deleted "${app ? app.name : 'Application'}"`, 'info');
+    }
+
+    // ==================== GITHUB PAGES SYNC & EXPORT/IMPORT ====================
+    function openSyncModal() {
+      // Load saved GitHub config
+      try {
+        const savedCfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.GH_CONFIG) || '{}');
+        if (savedCfg.repo) document.getElementById('ghRepo').value = savedCfg.repo;
+        if (savedCfg.branch) document.getElementById('ghBranch').value = savedCfg.branch;
+        if (savedCfg.path) document.getElementById('ghPath').value = savedCfg.path;
+      } catch (_) {}
+
+      const localToken = localStorage.getItem(STORAGE_KEYS.GH_TOKEN_LOCAL);
+      const sessionToken = sessionStorage.getItem(STORAGE_KEYS.GH_TOKEN_SESSION);
+      if (localToken) {
+        document.getElementById('ghToken').value = localToken;
+        document.getElementById('ghRememberToken').checked = true;
+      } else if (sessionToken) {
+        document.getElementById('ghToken').value = sessionToken;
+        document.getElementById('ghRememberToken').checked = false;
+      }
+
+      switchSyncTab('github');
+      document.getElementById('syncModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSyncModal() {
+      document.getElementById('syncModal').classList.add('hidden');
+    }
+
+    function switchSyncTab(tab) {
+      const isGh = tab === 'github';
+      document.getElementById('githubSyncTab').classList.toggle('hidden', !isGh);
+      document.getElementById('manualSyncTab').classList.toggle('hidden', isGh);
+
+      document.getElementById('tabGithubBtn').className = isGh
+        ? 'pb-2.5 px-1 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400'
+        : 'pb-2.5 px-1 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300';
+
+      document.getElementById('tabManualBtn').className = !isGh
+        ? 'pb-2.5 px-1 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400'
+        : 'pb-2.5 px-1 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300';
+    }
+
+    async function publishToGitHub(e) {
+      e.preventDefault();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const branch = document.getElementById('ghBranch').value.trim() || 'main';
+      const path = document.getElementById('ghPath').value.trim() || 'apps.json';
+      const token = document.getElementById('ghToken').value.trim();
+      const remember = document.getElementById('ghRememberToken').checked;
+
+      // Persist non-sensitive config
+      localStorage.setItem(STORAGE_KEYS.GH_CONFIG, JSON.stringify({ repo, branch, path }));
+      if (remember) {
+        localStorage.setItem(STORAGE_KEYS.GH_TOKEN_LOCAL, token);
+        sessionStorage.removeItem(STORAGE_KEYS.GH_TOKEN_SESSION);
+      } else {
+        sessionStorage.setItem(STORAGE_KEYS.GH_TOKEN_SESSION, token);
+        localStorage.removeItem(STORAGE_KEYS.GH_TOKEN_LOCAL);
+      }
+
+      const btn = document.getElementById('publishGhBtn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>Publishing...</span>`;
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        };
+
+        // 1. Check if file already exists to retrieve its SHA
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        } else if (getRes.status !== 404) {
+          const errBody = await getRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `GitHub API error (${getRes.status})`);
+        }
+
+        // 2. Encode JSON content as UTF-8 Base64
+        const jsonString = JSON.stringify(apps, null, 2);
+        const base64Content = btoa(unescape(encodeURIComponent(jsonString)));
+
+        // 3. Commit updated apps.json
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `Update ${path} via AppPortal Admin`,
+            content: base64Content,
+            branch,
+            ...(sha ? { sha } : {}),
+          }),
+        });
+
+        if (!putRes.ok) {
+          const errBody = await putRes.json().catch(() => ({}));
+          throw new Error(errBody.message || `Failed to publish (${putRes.status})`);
+        }
+
+        showToast(`Published ${path} to ${repo} (${branch})`, 'success');
+        closeSyncModal();
+      } catch (err) {
+        showToast(err.message || 'Failed to publish to GitHub', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    function exportAppsJson() {
+      const jsonStr = JSON.stringify(apps, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'apps.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded apps.json', 'success');
+    }
+
+    function copyAppsJson() {
+      const jsonStr = JSON.stringify(apps, null, 2);
+      const textarea = document.createElement('textarea');
+      textarea.value = jsonStr;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied apps.json to clipboard', 'success');
+      } catch (_) {
+        showToast('Unable to copy JSON', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function importAppsJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('JSON must be an array of applications.');
+          apps = parsed;
+          persistLocalApps();
+          renderAll();
+          closeSyncModal();
+          showToast(`Imported ${apps.length} applications`, 'success');
+        } catch (err) {
+          showToast('Invalid JSON file: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== TOAST NOTIFICATIONS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700',
+      };
+
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        info: 'info',
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+        <span class="flex-1">${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons({ nodes: [toast] });
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ==================== UTILITIES ====================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
